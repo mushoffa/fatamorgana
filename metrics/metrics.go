@@ -1,7 +1,10 @@
 package metrics
 
 import (
+	"encoding/json"
+	"fmt"
 	"image"
+	"math"
 )
 
 const (
@@ -10,22 +13,33 @@ const (
 
 // Report holds every metric for one prediction/ground-truth pair.
 type Report struct {
-	Confusion      Confusion
-	Precision      float64
-	Recall         float64
-	F1             float64
-	Accuracy       float64
-	MSE            float64
-	PSNR           float64
-	PseudoRecall   float64
-	PseudoFMeasure float64
-	DRD            float64
+	Confusion      Confusion `json:"confusion"`
+	Precision      float64   `json:"precission"`
+	Recall         float64   `json:"recall"`
+	F1             float64   `json:"f1"`
+	Accuracy       float64   `json:"accuracy"`
+	MSE            float64   `json:"mse"`
+	PSNR           float64   `json:"psnr"`
+	PseudoRecall   float64   `json:"pseudo_recall"`
+	PseudoFMeasure float64   `json:"pfm"`
+	DRD            float64   `json:"drd"`
+}
+
+func (e Report) String() string {
+	b, err := json.MarshalIndent(e, "", "  ")
+	if err != nil {
+		return fmt.Sprintf(`{"error": %q}`, err.Error())
+	}
+	return string(b)
 }
 
 // Confusion holds the pixel counts of a binary comparison.
 // Foreground pixels are the positive class.
 type Confusion struct {
-	TP, FP, FN, TN int
+	TP int `json:"tp"`
+	FP int `json:"fp"`
+	FN int `json:"fn"`
+	TN int `json:"tn"`
 }
 
 // NewConfusion compares a predicted image against a ground-truth image.
@@ -57,24 +71,28 @@ func confusion(p, t []bool) Confusion {
 }
 
 // Precision = TP / (TP + FP). Returns 0 when undefined.
-func (c Confusion) Precision() float64 { return div(float64(c.TP), float64(c.TP+c.FP)) }
+func (c Confusion) Precision() float64 {
+	return round3(div(float64(c.TP), float64(c.TP+c.FP)))
+}
 
 // Recall = TP / (TP + FN). Returns 0 when undefined.
-func (c Confusion) Recall() float64 { return div(float64(c.TP), float64(c.TP+c.FN)) }
+func (c Confusion) Recall() float64 {
+	return round3(div(float64(c.TP), float64(c.TP+c.FN)))
+}
 
 // F1 is the harmonic mean of precision and recall: 2TP / (2TP + FP + FN).
 func (c Confusion) F1() float64 {
-	return div(float64(2*c.TP), float64(2*c.TP+c.FP+c.FN))
+	return round3(div(float64(2*c.TP), float64(2*c.TP+c.FP+c.FN)))
 }
 
 // Accuracy = (TP + TN) / total. Returns 0 for an empty image.
 func (c Confusion) Accuracy() float64 {
-	return div(float64(c.TP+c.TN), float64(c.TP+c.FP+c.FN+c.TN))
+	return round3(div(float64(c.TP+c.TN), float64(c.TP+c.FP+c.FN+c.TN)))
 }
 
-// Evaluate computes all metrics for pred against truth. 
-// It is equivalent to calling each function separately, 
-// but converts the images to masks and 
+// Evaluate computes all metrics for pred against truth.
+// It is equivalent to calling each function separately,
+// but converts the images to masks and
 // computes the ground-truth skeleton only once.
 func Evaluate(pred, truth *image.Gray) (Report, error) {
 	if err := compatible(pred, truth); err != nil {
@@ -93,11 +111,11 @@ func Evaluate(pred, truth *image.Gray) (Report, error) {
 		Recall:         c.Recall(),
 		F1:             c.F1(),
 		Accuracy:       c.Accuracy(),
-		MSE:            m,
-		PSNR:           PSNRFromMSE(m, 255),
-		PseudoRecall:   rs,
-		PseudoFMeasure: pFM(rs, c.Precision()),
-		DRD:            drd(p, t, b.Dx(), b.Dy()),
+		MSE:            round3(m),
+		PSNR:           round3(PSNRFromMSE(m, 255)),
+		PseudoRecall:   round3(rs),
+		PseudoFMeasure: round3(pFM(rs, c.Precision())),
+		DRD:            round3(drd(p, t, b.Dx(), b.Dy())),
 	}, nil
 }
 
@@ -138,3 +156,5 @@ func div(n, d float64) float64 {
 	}
 	return n / d
 }
+
+func round3(v float64) float64 { return math.Round(v*1000) / 1000 }

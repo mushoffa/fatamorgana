@@ -21,26 +21,29 @@ var encoders = map[ImageType]Encode{
 	PNG:  pngEncoder(),
 }
 
-func (p *Image) Base64() (string, error) {
-	bytes, err := p.Bytes()
-	if err != nil {
-		return "", err
+// encode writes img in the given format. It is shared by Image, GrayImage and BinaryImage.
+func encode(format ImageType, img image.Image) ([]byte, error) {
+	encoder, ok := encoders[format]
+	if !ok {
+		return nil, ErrUnsupportedFormat
 	}
 
-	encoded := base64.StdEncoding.EncodeToString(bytes)
-
-	return encoded, nil
-}
-
-func (p *Image) Bytes() ([]byte, error) {
 	buffer := new(bytes.Buffer)
-	encoder := encoders[p.format]
-
-	if err := encoder(buffer, p.data); err != nil {
+	if err := encoder(buffer, img); err != nil {
 		return nil, err
 	}
 
 	return buffer.Bytes(), nil
+}
+
+// encodeBase64 encodes img in the given format as a standard base64 string.
+func encodeBase64(format ImageType, img image.Image) (string, error) {
+	data, err := encode(format, img)
+	if err != nil {
+		return "", err
+	}
+
+	return base64.StdEncoding.EncodeToString(data), nil
 }
 
 func jpegEncoder() Encode {
