@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.9.0](https://github.com/mushoffa/fatamorgana/compare/v0.8.0...v0.9.0) (2026-12-16)
+
+
+### Breaking Changes
+
+* **image:** Image.Grayscale now returns *GrayImage instead of
+*Image, and Image.Inverse is removed. Use GrayImage.Inverse or
+BinaryImage.Inverse instead. Encoding an image with an unknown format
+now returns ErrUnsupportedFormat instead of panicking. ([b2f056b](https://github.com/mushoffa/fatamorgana/commit/b2f056b5c1beaca4d5374208cbf1d63b3a27caa6))
+* **image:** Image.Binary(method) is now
+Image.Binary(method, algorithm) and returns (*BinaryImage, error).
+Pass nil as the algorithm to keep the previous Otsu behavior. ([29e1b13](https://github.com/mushoffa/fatamorgana/commit/29e1b131265a08dfd7e410f4a0b09bd68adaab2e))
+
+
+
+### Features
+
+* **thinning:** Add Zhang-Suen thinning algorithm ([cfeb8e3](https://github.com/mushoffa/fatamorgana/commit/cfeb8e3b9cdcbe72a546aaec705424d6a185977e))
+* **metrics:** Add binary image evaluation metrics ([5fe19dd](https://github.com/mushoffa/fatamorgana/commit/5fe19dd817cba96bcd7cafcdda2e586b5917053b))
+* **image:** **BREAKING** Add GrayImage and BinaryImage types ([b2f056b](https://github.com/mushoffa/fatamorgana/commit/b2f056b5c1beaca4d5374208cbf1d63b3a27caa6))
+* **image:** **BREAKING** Add Binary methods with interchangable threshold algorithms ([29e1b13](https://github.com/mushoffa/fatamorgana/commit/29e1b131265a08dfd7e410f4a0b09bd68adaab2e))
+* **image:** Add Save method on GrayImage ([8ca5066](https://github.com/mushoffa/fatamorgana/commit/8ca5066b5fedf09b79bbe28babebf5638f182a1f))
+
 ## [0.8.0](https://github.com/mushoffa/fatamorgana/compare/v0.7.0...v0.8.0) (2026-11-05)
 
 
