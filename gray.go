@@ -3,7 +3,6 @@ package fatamorgana
 import (
 	"image"
 
-	"github.com/mushoffa/fatamorgana/binarization"
 	"github.com/mushoffa/fatamorgana/threshold"
 )
 
@@ -48,15 +47,40 @@ func (g *GrayImage) Inverse() *GrayImage {
 	return &GrayImage{out, g.format}
 }
 
-// OtsuBinary converts grayscale image to binary image using global Otsu method
-func (g *GrayImage) OtsuBinary() *BinaryImage {
-	t, err := threshold.Otsu(g.data)
-	if err != nil {
-		return nil
+// Binary converts the grayscale image to a binary image with the given
+// threshold algorithm.
+//
+// For example:
+// threshold.GlobalOtsu{} for a global Otsu.
+// threshold or threshold.SauvolaOptions{} for adaptive Sauvola thresholding.
+//
+// A pixel greater than its threshold becomes foreground (white). 
+// A nil algorithm selects Otsu as default.
+func (g *GrayImage) Binary(alg threshold.Algorithm) (*BinaryImage, error) {
+	if alg == nil {
+		alg = threshold.GlobalOtsu{}
 	}
 
-	binary, _ := binarization.Otsu(g.data, t)
-	return &BinaryImage{binary, g.format}
+	at, err := alg.Compute(g.data)
+	if err != nil {
+		return nil, err
+	}
+
+	b := g.data.Bounds()
+	w := b.Dx()
+	out := image.NewGray(b)
+
+	for y := 0; y < b.Dy(); y++ {
+		src := g.data.Pix[g.data.PixOffset(b.Min.X, b.Min.Y+y):][:w]
+		dst := out.Pix[out.PixOffset(b.Min.X, b.Min.Y+y):][:w]
+		for x, v := range src {
+			if v > at(x, y) {
+				dst[x] = foregroundValue
+			}
+		}
+	}
+
+	return &BinaryImage{out, g.format}, nil
 }
 
 func (g *GrayImage) Bytes() ([]byte, error) {

@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/mushoffa/fatamorgana/grayscale"
+	"github.com/mushoffa/fatamorgana/threshold"
 )
 
 // Image is a data struct which embeds Go standard image library.
@@ -135,9 +136,8 @@ func (p *Image) Grayscale(method grayscale.MethodType) *GrayImage {
 
 // Binary converts Image to binary image
 // currently using Otsu as default threshold method
-func (p *Image) Binary(method grayscale.MethodType) *BinaryImage {
-	gray := p.Grayscale(method)
-	return gray.OtsuBinary()
+func (p *Image) Binary(method grayscale.MethodType, alg threshold.Algorithm) (*BinaryImage, error) {
+	return p.Grayscale(method).Binary(alg)
 }
 
 func (p *Image) Bytes() ([]byte, error) {
@@ -146,4 +146,9 @@ func (p *Image) Bytes() ([]byte, error) {
 
 func (p *Image) Base64() (string, error) {
 	return encodeBase64(p.format, p.data)
+}
+
+func (p *Image) Save(path, filename string) error {
+	ext := "." + p.format.String()
+	return write(p.data, p.format, path, filename+ext)
 }

@@ -1,8 +1,9 @@
 package fatamorgana
 
 import (
-	"fmt"
+	"image"
 	"os"
+	"path/filepath"
 )
 
 func Open(path string) (*Image, error) {
@@ -15,20 +16,17 @@ func Open(path string) (*Image, error) {
 	return decode(file)
 }
 
-func (p *Image) Save(path, filename string) error {
+func write(img image.Image, format ImageType, path, filename string) error {
 	err := os.MkdirAll(path, os.ModePerm)
 	if err != nil {
 		return err
 	}
 
-	filePath := fmt.Sprintf("%s/%s.%s", path, filename, p.format.String())
-	file, err := os.Create(filePath)
+	file, err := os.Create(filepath.Join(path, filename))
 	if err != nil {
 		return err
 	}
 	defer file.Close()
 
-	encoder := encoders[p.format]
-
-	return encoder(file, p.data)
+	return encoders[format](file, img)
 }

@@ -71,6 +71,11 @@ func (b *BinaryImage) Base64() (string, error) {
 	return encodeBase64(b.format, b.data)
 }
 
+func (b *BinaryImage) Save(path, filename string) error {
+	ext := "." + b.format.String()
+	return write(b.data, b.format, path, filename+ext)
+}
+
 // isBinary reports whether every pixel of img is 0 or 255.
 func isBinary(img *image.Gray) bool {
 	b := img.Bounds()

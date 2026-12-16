@@ -11,7 +11,7 @@ const (
 	// DefaultSauvolaWindow is the default side length (in pixels) of the square local window.
 	DefaultSauvolaWindow = 15
 
-	// DefaultSauvolaK is the default sensitivity. 
+	// DefaultSauvolaK is the default sensitivity.
 	// Sauvola and Pietikäinen suggest 0.5; 0.2–0.34 is common for document images.
 	DefaultSauvolaK = 0.34
 
@@ -28,13 +28,25 @@ type SauvolaOptions struct {
 	// Zero means DefaultSauvolaWindow.
 	Window int
 
-	// K controls how strongly the local standard deviation lowers the threshold below the local mean. 
+	// K controls how strongly the local standard deviation lowers the threshold below the local mean.
 	// Zero means DefaultSauvolaK.
 	K float64
 
-	// R is the dynamic range of the standard deviation. 
+	// R is the dynamic range of the standard deviation.
 	// Zero means DefaultSauvolaR.
 	R float64
+}
+
+// Compute implements Algorithm,
+// so SauvolaOptions can be passed wherever a Algorithm is expected.
+// Zero values select the defaults, as in Sauvola.
+func (o SauvolaOptions) Compute(img *image.Gray) (PixelMap, error) {
+	thresholds, err := Sauvola(img, o)
+	if err != nil {
+		return nil, err
+	}
+
+	return func(x, y int) uint8 { return thresholds[y][x] }, nil
 }
 
 // Sauvola computes a per-pixel adaptive threshold map using Sauvola's method:
