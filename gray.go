@@ -47,6 +47,24 @@ func (g *GrayImage) Inverse() *GrayImage {
 	return &GrayImage{out, g.format}
 }
 
+// HeatMap returns a false-color copy of the grayscale image: blue (black),
+// cyan, green, yellow, then red (white).
+//
+// The result has the same bounds and format as the source and is fully opaque.
+func (g *GrayImage) HeatMap(palette HeatMapPalette) *Image {
+	bounds := g.data.Bounds()
+	heat := image.NewRGBA(bounds)
+	colors := palette.colors()
+
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			heat.SetRGBA(x, y, colors[g.data.GrayAt(x, y).Y])
+		}
+	}
+
+	return &Image{data: heat, format: g.format}
+}
+
 // Binary converts the grayscale image to a binary image with the given
 // threshold algorithm.
 //
@@ -54,7 +72,7 @@ func (g *GrayImage) Inverse() *GrayImage {
 // threshold.GlobalOtsu{} for a global Otsu.
 // threshold or threshold.SauvolaOptions{} for adaptive Sauvola thresholding.
 //
-// A pixel greater than its threshold becomes foreground (white). 
+// A pixel greater than its threshold becomes foreground (white).
 // A nil algorithm selects Otsu as default.
 func (g *GrayImage) Binary(alg threshold.Algorithm) (*BinaryImage, error) {
 	if alg == nil {

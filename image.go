@@ -110,6 +110,27 @@ func (p *Image) IsBinary() bool {
 	return isBinary(gray)
 }
 
+// HeatMap returns a false-color copy of the image, read directly from its RGB
+// values without converting to grayscale. A pixel's intensity is its largest
+// channel, max(R, G, B) (the V of HSV), shown as a color: blue (lowest), cyan,
+// green, yellow, then red (highest).
+//
+// The result has the same bounds and format as the source and is fully opaque.
+func (p *Image) HeatMap(palette HeatMapPalette) *Image {
+	bounds := p.data.Bounds()
+	heat := image.NewRGBA(bounds)
+	colors := palette.colors()
+
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			r, g, b, _ := p.data.At(x, y).RGBA()
+			heat.SetRGBA(x, y, colors[max(r, g, b)>>8])
+		}
+	}
+
+	return &Image{data: heat, format: p.format}
+}
+
 func (p *Image) Grayscale(method grayscale.MethodType) *GrayImage {
 	var wg sync.WaitGroup
 
