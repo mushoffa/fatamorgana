@@ -90,3 +90,8 @@ func (g *GrayImage) Bytes() ([]byte, error) {
 func (g *GrayImage) Base64() (string, error) {
 	return encodeBase64(g.format, g.data)
 }
+
+func (g *GrayImage) Save(path, filename string) error {
+	ext := "." + g.format.String()
+	return write(g.data, g.format, path, filename+ext)
+}
