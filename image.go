@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"sync"
 
 	"github.com/mushoffa/fatamorgana/grayscale"
 	"github.com/mushoffa/fatamorgana/threshold"
@@ -131,34 +130,23 @@ func (p *Image) HeatMap(palette HeatMapPalette) *Image {
 	return &Image{data: heat, format: p.format}
 }
 
-func (p *Image) Grayscale(method grayscale.MethodType) *GrayImage {
-	var wg sync.WaitGroup
-
-	bounds := p.data.Bounds()
-	gray := image.NewGray(bounds)
-
-	for x := bounds.Min.X; x < bounds.Max.X; x++ {
-		wg.Add(1)
-		go func(x int, wg *sync.WaitGroup, g *image.Gray) {
-			defer wg.Done()
-
-			for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-				pixel := p.data.At(x, y)
-				c := method.Convert(pixel)
-				g.Set(x, y, c)
-			}
-		}(x, &wg, gray)
+// Binary converts Image to [GrayImage]
+func (p *Image) Grayscale(method grayscale.Method) (*GrayImage, error) {
+	gray, err := grayscale.Convert(p.Data(), method)
+	if err != nil {
+		return nil, err
 	}
 
-	wg.Wait()
-
-	return &GrayImage{gray, p.format}
+	return &GrayImage{gray, p.format}, nil
 }
 
-// Binary converts Image to binary image
-// currently using Otsu as default threshold method
-func (p *Image) Binary(method grayscale.MethodType, alg threshold.Algorithm) (*BinaryImage, error) {
-	return p.Grayscale(method).Binary(alg)
+// Binary converts Image to [BinaryImage]
+func (p *Image) Binary(method grayscale.Method, alg threshold.Algorithm) (*BinaryImage, error) {
+	gray, err := p.Grayscale(method)
+	if err != nil {
+		return nil, err
+	}
+	return gray.Binary(alg)
 }
 
 func (p *Image) Bytes() ([]byte, error) {
