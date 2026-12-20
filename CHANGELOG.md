@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.10.0](https://github.com/mushoffa/fatamorgana/compare/v0.9.0...v0.10.0) (2026-12-20)
+
+
+### Breaking Changes
+
+* **grayscale:** Image.Grayscale and Image.Binary now take a
+grayscale.Method instead of a grayscale.MethodType, and
+Image.Grayscale now returns (*GrayImage, error) instead of *GrayImage.
+- Callers must handle the error from Image.Grayscale. Image.Binary
+  already returned an error and now passes it through.
+- Replace grayscale.MethodType values with grayscale.Method constants,
+  for example grayscale.Luma709.
+- grayscale.MethodType and its per-pixel Convert method are removed;
+  use grayscale.Convert(image, method), which converts a whole image. ([02d99a7](https://github.com/mushoffa/fatamorgana/commit/02d99a726fcd17f461e4086e2fa3884405abbb8e))
+
+
+
+### Features
+
+* **image:** Add HeatMap with selectable color palettes ([3d22d8c](https://github.com/mushoffa/fatamorgana/commit/3d22d8c99e2e9b7030fedbf54f16d09410750ca3))
+* **grayscale:** **BREAKING** Replace MethodType with a whole-image Convert API ([02d99a7](https://github.com/mushoffa/fatamorgana/commit/02d99a726fcd17f461e4086e2fa3884405abbb8e))
+
 ## [0.9.0](https://github.com/mushoffa/fatamorgana/compare/v0.8.0...v0.9.0) (2026-12-16)
 
 
