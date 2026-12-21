@@ -62,8 +62,7 @@ func (o SauvolaOptions) Compute(img *image.Gray) (PixelMap, error) {
 // considered foreground (white) when its value is greater than its threshold,
 // matching the convention of Otsu and Image.Monochrome.
 //
-// Runtime is O(width*height) regardless of the window size, using integral
-// images.
+// Runtime is O(width*height) regardless of the window size.
 func Sauvola(img *image.Gray, opt SauvolaOptions) ([][]uint8, error) {
 	if img == nil || img.Bounds().Empty() {
 		return nil, ErrEmptyImage
@@ -82,68 +81,19 @@ func Sauvola(img *image.Gray, opt SauvolaOptions) ([][]uint8, error) {
 	}
 
 	b := img.Bounds()
-	w, h := b.Dx(), b.Dy()
+	out := newThresholdMap(b.Dx(), b.Dy())
 
-	// Integral images with one row/column of zero padding:
-	// sum[y+1][x+1] holds the sum over rows 0..y and columns 0..x.
-	stride := w + 1
-	sum := make([]int64, stride*(h+1))
-	sqSum := make([]int64, stride*(h+1))
-	for y := 0; y < h; y++ {
-		off := img.PixOffset(b.Min.X, b.Min.Y+y)
-		row := img.Pix[off : off+w]
-		var rowSum, rowSq int64
-		for x, v := range row {
-			p := int64(v)
-			rowSum += p
-			rowSq += p * p
-			i := (y+1)*stride + x + 1
-			sum[i] = sum[i-stride] + rowSum
-			sqSum[i] = sqSum[i-stride] + rowSq
+	forEachWindow(img, opt.Window, func(x, y, n int, sum, sqSum int64) {
+		mean := float64(sum) / float64(n)
+		variance := float64(sqSum)/float64(n) - mean*mean
+		if variance < 0 {
+			variance = 0 // guard against rounding error
 		}
-	}
+		std := math.Sqrt(variance)
 
-	half := opt.Window / 2
-	out := make([][]uint8, h)
-	buf := make([]uint8, w*h)
-	for y := 0; y < h; y++ {
-		out[y] = buf[y*w : (y+1)*w : (y+1)*w]
-
-		y0, y1 := max(y-half, 0), min(y+half+1, h)
-		for x := 0; x < w; x++ {
-			x0, x1 := max(x-half, 0), min(x+half+1, w)
-			n := float64((x1 - x0) * (y1 - y0))
-
-			s := windowSum(sum, stride, x0, y0, x1, y1)
-			sq := windowSum(sqSum, stride, x0, y0, x1, y1)
-
-			mean := float64(s) / n
-			variance := float64(sq)/n - mean*mean
-			if variance < 0 {
-				variance = 0 // guard against rounding error
-			}
-			std := math.Sqrt(variance)
-
-			t := mean * (1 + opt.K*(std/opt.R-1))
-			out[y][x] = clampUint8(t)
-		}
-	}
+		t := mean * (1 + opt.K*(std/opt.R-1))
+		out[y][x] = clampUint8(t)
+	})
 
 	return out, nil
-}
-
-// windowSum returns the sum over [x0,x1)×[y0,y1) from an integral image.
-func windowSum(integral []int64, stride, x0, y0, x1, y1 int) int64 {
-	return integral[y1*stride+x1] - integral[y0*stride+x1] -
-		integral[y1*stride+x0] + integral[y0*stride+x0]
-}
-
-func clampUint8(v float64) uint8 {
-	switch {
-	case v <= 0:
-		return 0
-	case v >= 255:
-		return 255
-	}
-	return uint8(v + 0.5)
 }
