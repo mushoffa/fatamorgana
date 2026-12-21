@@ -34,6 +34,7 @@ func (p *Image) Data() image.Image {
 	return p.data
 }
 
+// Format returns the image format name ("png", "jpeg", "tiff" or "unknown").
 func (p *Image) Format() string {
 	return p.format.String()
 }
@@ -44,8 +45,10 @@ func (p *Image) MimeType() string {
 	switch p.format.String() {
 	case "png":
 		return fmt.Sprintf(mimeEncoding, "png")
-	case "jpg":
+	case "jpeg":
 		return fmt.Sprintf(mimeEncoding, "jpeg")
+	case "tiff":
+		return fmt.Sprintf(mimeEncoding, "tiff")
 	default:
 		return ""
 	}

@@ -3,6 +3,7 @@ package fatamorgana
 import (
 	"bytes"
 	"encoding/base64"
+	"golang.org/x/image/tiff"
 	"image"
 	"image/jpeg"
 	"image/png"
@@ -14,11 +15,13 @@ type Encode func(io.Writer, image.Image) error
 var (
 	JPEGEncoder Encode = jpegEncoder()
 	PNGEncoder  Encode = pngEncoder()
+	TIFFEncoder Encode = tiffEncoder()
 )
 
 var encoders = map[ImageType]Encode{
 	JPEG: jpegEncoder(),
 	PNG:  pngEncoder(),
+	TIFF: tiffEncoder(),
 }
 
 // encode writes img in the given format. It is shared by Image, GrayImage and BinaryImage.
@@ -55,5 +58,11 @@ func jpegEncoder() Encode {
 func pngEncoder() Encode {
 	return func(w io.Writer, img image.Image) error {
 		return png.Encode(w, img)
+	}
+}
+
+func tiffEncoder() Encode {
+	return func(w io.Writer, img image.Image) error {
+		return tiff.Encode(w, img, &tiff.Options{Compression: tiff.Deflate})
 	}
 }
