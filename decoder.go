@@ -2,6 +2,7 @@ package fatamorgana
 
 import (
 	"encoding/base64"
+	_ "golang.org/x/image/bmp"
 	"image"
 	"io"
 	"strings"

@@ -8,17 +8,21 @@ import (
 	"image/jpeg"
 	"image/png"
 	"io"
+
+	"golang.org/x/image/bmp"
 )
 
 type Encode func(io.Writer, image.Image) error
 
 var (
+	BMPEncoder  Encode = bmpEncoder()
 	JPEGEncoder Encode = jpegEncoder()
 	PNGEncoder  Encode = pngEncoder()
 	TIFFEncoder Encode = tiffEncoder()
 )
 
 var encoders = map[ImageType]Encode{
+	BMP:  bmpEncoder(),
 	JPEG: jpegEncoder(),
 	PNG:  pngEncoder(),
 	TIFF: tiffEncoder(),
@@ -47,6 +51,12 @@ func encodeBase64(format ImageType, img image.Image) (string, error) {
 	}
 
 	return base64.StdEncoding.EncodeToString(data), nil
+}
+
+func bmpEncoder() Encode {
+	return func(w io.Writer, img image.Image) error {
+		return bmp.Encode(w, img)
+	}
 }
 
 func jpegEncoder() Encode {

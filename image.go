@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"image/draw"
 
 	"github.com/mushoffa/fatamorgana/grayscale"
 	"github.com/mushoffa/fatamorgana/threshold"
@@ -150,6 +151,16 @@ func (p *Image) Binary(method grayscale.Method, alg threshold.Algorithm) (*Binar
 		return nil, err
 	}
 	return gray.Binary(alg)
+}
+
+// Naive binary conversion, only work in case of the image is alread in binary
+// but in 24-bit color space
+func (p *Image) FastBinary() *BinaryImage {
+	b := p.data.Bounds()
+	out := image.NewGray(b)
+	draw.Draw(out, b, p.data, b.Min, draw.Src)
+
+	return &BinaryImage{out, p.format}
 }
 
 func (p *Image) Bytes() ([]byte, error) {

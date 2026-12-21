@@ -8,13 +8,14 @@ type ImageType int
 
 const (
 	UNKOWN ImageType = iota
+	BMP
 	JPEG
 	PNG
 	TIFF
 )
 
 func (e ImageType) String() string {
-	return [...]string{"unknown", "jpeg", "png", "tiff"}[e]
+	return [...]string{"unknown", "bmp", "jpeg", "png", "tiff"}[e]
 }
 
 // formatType maps a decoder format name or a file extension to an ImageType.
@@ -23,6 +24,8 @@ func (e ImageType) String() string {
 // Anything it does not recognize gives UNKOWN.
 func formatType(format string) ImageType {
 	switch strings.ToLower(strings.TrimPrefix(format, ".")) {
+	case "bmp":
+		return BMP
 	case "jpeg", "jpg":
 		return JPEG
 	case PNG.String():
