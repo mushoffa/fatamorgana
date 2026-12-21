@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.11.0](https://github.com/mushoffa/fatamorgana/compare/v0.10.0...v0.11.0) (2026-12-21)
+
+
+### Breaking Changes
+
+* **image:** Image.Monochrome and Image.MonochromeAdaptive
+are no longer available, use Image.Binary instead. ([f559ddb](https://github.com/mushoffa/fatamorgana/commit/f559ddbd91b4660a0b1dfea50db982bd6e3ff7a0))
+* **image:** Go.mod now requires Go 1.26.0 (was 1.22.3), the
+minimum for golang.org/x/image v0.49.0. ([57e1dd6](https://github.com/mushoffa/fatamorgana/commit/57e1dd625c7a431cda0d81fb47a2002498c1680b))
+
+
+
+### Features
+
+* **image:** **BREAKING** Remove Monochrome method ([f559ddb](https://github.com/mushoffa/fatamorgana/commit/f559ddbd91b4660a0b1dfea50db982bd6e3ff7a0))
+* **image:** **BREAKING** Add support on .tiff or .tif image file ([57e1dd6](https://github.com/mushoffa/fatamorgana/commit/57e1dd625c7a431cda0d81fb47a2002498c1680b))
+* **threshold:** Add NICK adaptive thresholding ([148c33c](https://github.com/mushoffa/fatamorgana/commit/148c33c6a7a5c8cda817edcd867dd55d28522977))
+
+
+### Bug Fixes
+
+* **image:** Return ErrUnsupportedFormat instead of panicking on Save ([72087aa](https://github.com/mushoffa/fatamorgana/commit/72087aa269d76e4ec1225770e8306d263004214f))
+* **metrics:** Correct DRD for partial blocks and uniform ground truth ([2635f76](https://github.com/mushoffa/fatamorgana/commit/2635f76b34708750fc5385e6ff648fe0b5f4e532))
+* **metrics:** Compute p-FM from unrounded precision ([2618115](https://github.com/mushoffa/fatamorgana/commit/2618115e64f3bd0070302c3d34454955c8814eea))
+
+
+### Performance Improvements
+
+* **threshold:** Reduce Sauvola memory use with sliding window sums ([3e35b61](https://github.com/mushoffa/fatamorgana/commit/3e35b616f16c9db4b8ee9a59a332678d749b02dc))
+
+
+### Tests
+
+* **threshold:** Add unit test for NICK adaptive thresholding ([29ee99e](https://github.com/mushoffa/fatamorgana/commit/29ee99eafe8cc1726d219d255965d618bbbd149a))
+
 ## [0.10.0](https://github.com/mushoffa/fatamorgana/compare/v0.9.0...v0.10.0) (2026-12-20)
 
 
