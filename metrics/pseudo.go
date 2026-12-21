@@ -88,8 +88,7 @@ func PFM(pred, truth *image.Gray) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	pr := c.Precision()
-	return div(2*rs*pr, rs+pr), nil
+	return pFM(rs, div(float64(c.TP), float64(c.TP+c.FP))), nil
 }
 
 // pFM combines a pseudo-recall and a precision into the pseudo F-measure.

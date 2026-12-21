@@ -13,16 +13,20 @@ const (
 
 // Report holds every metric for one prediction/ground-truth pair.
 type Report struct {
-	Confusion      Confusion `json:"confusion"`
-	Precision      float64   `json:"precission"`
-	Recall         float64   `json:"recall"`
-	F1             float64   `json:"f1"`
-	Accuracy       float64   `json:"accuracy"`
-	MSE            float64   `json:"mse"`
-	PSNR           float64   `json:"psnr"`
-	PseudoRecall   float64   `json:"pseudo_recall"`
-	PseudoFMeasure float64   `json:"pfm"`
-	DRD            float64   `json:"drd"`
+	Dataset        string `json:"dataset" csv:"dataset"`
+	Description    string `json:"description" csv:"description"`
+	Grayscaler     string `json:"grayscaler" csv:"grayscaler"`
+	Binarizer      string `json:"binarizer" csv:"binarizer"`
+	Confusion      `json:"confusion"`
+	Precision      float64 `json:"precission" csv:"precision"`
+	Recall         float64 `json:"recall" csv:"recall"`
+	F1             float64 `json:"f1" csv:"f1"`
+	Accuracy       float64 `json:"accuracy" csv:"accuracy"`
+	MSE            float64 `json:"mse" csv:"mse"`
+	PSNR           float64 `json:"psnr" csv:"psnr"`
+	PseudoRecall   float64 `json:"pseudo_recall" csv:"pseudo_recall"`
+	PseudoFMeasure float64 `json:"pfm" csv:"pfm"`
+	DRD            float64 `json:"drd" csv:"drd"`
 }
 
 func (e Report) String() string {
@@ -36,10 +40,10 @@ func (e Report) String() string {
 // Confusion holds the pixel counts of a binary comparison.
 // Foreground pixels are the positive class.
 type Confusion struct {
-	TP int `json:"tp"`
-	FP int `json:"fp"`
-	FN int `json:"fn"`
-	TN int `json:"tn"`
+	TP int `json:"tp" csv:"tp"`
+	FP int `json:"fp" csv:"fp"`
+	FN int `json:"fn" csv:"fn"`
+	TN int `json:"tn" csv:"tn"`
 }
 
 // NewConfusion compares a predicted image against a ground-truth image.
@@ -114,7 +118,7 @@ func Evaluate(pred, truth *image.Gray) (Report, error) {
 		MSE:            round3(m),
 		PSNR:           round3(PSNRFromMSE(m, 255)),
 		PseudoRecall:   round3(rs),
-		PseudoFMeasure: round3(pFM(rs, c.Precision())),
+		PseudoFMeasure: round3(pFM(rs, div(float64(c.TP), float64(c.TP+c.FP)))),
 		DRD:            round3(drd(p, t, b.Dx(), b.Dy())),
 	}, nil
 }
