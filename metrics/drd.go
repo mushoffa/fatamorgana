@@ -3,6 +3,7 @@ package metrics
 import (
 	"image"
 	"math"
+	"slices"
 )
 
 const (
@@ -16,8 +17,12 @@ const (
 // differ from the pred value at that pixel. The sum is divided by NUBN, the
 // number of non-uniform 8x8 blocks in the ground truth. Lower is better.
 //
-// Window pixels outside the image are ignored. Partial blocks at the right and
-// bottom edges are counted like full ones. Returns 0 when NUBN is 0.
+// Window pixels outside the image are ignored. Only full 8x8 blocks count toward
+// NUBN: partial blocks at the right and bottom edges are skipped, as in the
+// DIBCO evaluation tool.
+//
+// The ratio is undefined when NUBN is 0. DRD then returns 0 if pred matches
+// truth exactly and +Inf otherwise.
 func DRD(pred, truth *image.Gray) (float64, error) {
 	if err := compatible(pred, truth); err != nil {
 		return 0, err
@@ -54,11 +59,11 @@ func drd(p, t []bool, w, h int) float64 {
 	}
 
 	nubn := 0
-	for by := 0; by < h; by += drdBlock {
-		for bx := 0; bx < w; bx += drdBlock {
+	for by := 0; by+drdBlock <= h; by += drdBlock {
+		for bx := 0; bx+drdBlock <= w; bx += drdBlock {
 			var fg, bg bool
-			for y := by; y < by+drdBlock && y < h; y++ {
-				for x := bx; x < bx+drdBlock && x < w; x++ {
+			for y := by; y < by+drdBlock; y++ {
+				for x := bx; x < bx+drdBlock; x++ {
 					if t[y*w+x] {
 						fg = true
 					} else {
@@ -71,7 +76,13 @@ func drd(p, t []bool, w, h int) float64 {
 			}
 		}
 	}
-	return div(total, float64(nubn))
+	if nubn == 0 {
+		if slices.Equal(p, t) {
+			return 0
+		}
+		return math.Inf(1)
+	}
+	return total / float64(nubn)
 }
 
 // drdWeights returns the 5x5 normalized reciprocal-distance matrix:
