@@ -17,6 +17,11 @@ func Open(path string) (*Image, error) {
 }
 
 func write(img image.Image, format ImageType, path, filename string) error {
+	encoder, ok := encoders[format]
+	if !ok {
+		return ErrUnsupportedFormat
+	}
+
 	err := os.MkdirAll(path, os.ModePerm)
 	if err != nil {
 		return err
@@ -28,5 +33,5 @@ func write(img image.Image, format ImageType, path, filename string) error {
 	}
 	defer file.Close()
 
-	return encoders[format](file, img)
+	return encoder(file, img)
 }
