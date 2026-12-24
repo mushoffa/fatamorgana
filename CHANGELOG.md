@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.11.1](https://github.com/mushoffa/fatamorgana/compare/v0.11.0...v0.11.1) (2026-12-24)
+
+
+
+### Features
+
+* **image:** Add support on .bmp image file ([18b05b8](https://github.com/mushoffa/fatamorgana/commit/18b05b85cc884a4d199848bd8b9ae5dad7a95f64))
+
+
+### Bug Fixes
+
+* **metrics:** Change assertion value on mask function to black(ink) ([12e5421](https://github.com/mushoffa/fatamorgana/commit/12e54215b507b3b3620291dda6bc6292a126907b))
+* **metrics:** Make the polarity explicit in pseudoRecall, add function before thinning ([6990c6b](https://github.com/mushoffa/fatamorgana/commit/6990c6b0a9654f996f70bc592b9e17c8aa01e4b3))
+
+
+### Tests
+
+* **metrics:** Add ink is positive unit test ([a868bf1](https://github.com/mushoffa/fatamorgana/commit/a868bf15d065c047fde499da9263a17b6b967185))
+* **metrics:** Add polarity unit test for inkSkeleton function ([f9b29fd](https://github.com/mushoffa/fatamorgana/commit/f9b29fd3ebd76743bd2c065c565724bb25cded3d))
+
 ## [0.11.0](https://github.com/mushoffa/fatamorgana/compare/v0.10.0...v0.11.0) (2026-12-21)
 
 
