@@ -8,6 +8,7 @@ import (
 )
 
 const (
+	ink        uint8 = 0   // black
 	foreground uint8 = 255 // white
 )
 
@@ -147,7 +148,7 @@ func mask(img *image.Gray) []bool {
 	for y := 0; y < r.Dy(); y++ {
 		row := img.Pix[img.PixOffset(r.Min.X, r.Min.Y+y):][:w]
 		for x, v := range row {
-			m[y*w+x] = v == foreground
+			m[y*w+x] = v == ink
 		}
 	}
 
