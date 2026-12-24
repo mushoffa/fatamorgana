@@ -2,9 +2,15 @@ package metrics
 
 import (
 	"image"
+	"image/color"
 	"math"
 
 	"github.com/mushoffa/fatamorgana/thinning"
+)
+
+const (
+	thinIn  = 255 // gray level thinning.ZhangSuen treats as foreground in its input
+	thinOut = 255 // gray level it uses for skeleton pixels in its output
 )
 
 // MSE returns the mean squared error between a and b on the 0..255 scale.
@@ -55,13 +61,13 @@ func PR(pred, truth *image.Gray) (float64, error) {
 
 // pseudoRecall is PseudoRecall for an already computed prediction mask.
 func pseudoRecall(p []bool, truth *image.Gray) float64 {
-	skeleton := thinning.ZhangSuen(truth)
+	skeleton := inkSkeleton(truth)
 	if skeleton == nil {
 		return 0 // empty image
 	}
 
 	var hit, total int
-	for i, v := range mask(skeleton) {
+	for i, v := range skeleton {
 		if v {
 			total++
 			if p[i] {
@@ -94,4 +100,35 @@ func PFM(pred, truth *image.Gray) (float64, error) {
 // pFM combines a pseudo-recall and a precision into the pseudo F-measure.
 func pFM(pseudoRecall, precision float64) float64 {
 	return div(2*pseudoRecall*precision, pseudoRecall+precision)
+}
+
+// inkSkeleton returns the Zhang-Suen skeleton of the ground-truth ink
+// as a row-major mask (true on skeleton pixels).
+func inkSkeleton(truth *image.Gray) []bool {
+	r := truth.Bounds()
+	in := image.NewGray(r)
+	for y := r.Min.Y; y < r.Max.Y; y++ {
+		for x := r.Min.X; x < r.Max.X; x++ {
+			v := uint8(255 - thinIn)
+			if truth.GrayAt(x, y).Y == ink {
+				v = thinIn
+			}
+			in.SetGray(x, y, color.Gray{Y: v})
+		}
+	}
+
+	sk := thinning.ZhangSuen(in)
+	if sk == nil {
+		return nil // empty image
+	}
+
+	sb := sk.Bounds()
+	w, h := r.Dx(), r.Dy()
+	m := make([]bool, w*h)
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			m[y*w+x] = sk.GrayAt(sb.Min.X+x, sb.Min.Y+y).Y == thinOut
+		}
+	}
+	return m
 }
